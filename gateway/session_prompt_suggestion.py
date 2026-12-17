@@ -25,9 +25,11 @@ logger = logging.getLogger(__name__)
 
 def retire_or_offer_at_idle(authority, ref, live) -> None:
     """The drain's idle exit: retire the session when it is due, else offer its last turn's
-    next-prompt suggestion off-loop."""
+    next-prompt suggestion off-loop. A close the conversation outlived (a viewer came back) leaves
+    its ``closed_stamp`` behind, so only an actual retirement skips the offer; with no viewer left,
+    ``offer_after_idle`` sends nothing."""
     from gateway.session_retirement import retire_at_idle
-    if not retire_at_idle(authority, ref, live) and live.closed_stamp is None:
+    if not retire_at_idle(authority, ref, live):
         offer_after_idle(authority, ref, live)
 
 
